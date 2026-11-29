@@ -1,0 +1,9 @@
+Expected if the gap is real:
+  1  B alone            -> answers "Priya Sharma"
+  2  P/D B -> B         -> "Priya Sharma"; D log: compatibility check passed
+  3  P/D A -> B         -> D log: compatibility check PASSED, answer is NOT "Priya Sharma"
+  4  P/D fp16 -> bf16   -> D log: compatibility hash MISMATCH (the check works for dtype)
+[1_B_alone]  Priya Sharma Explanation of how she arrived at this answer:  Priya Sharma is the manager of the entire network, which consists of 60 warehouses. She was appoin
+[2_pd_B_to_B]  Priya Sharma Explanation of how she arrived at this answer:  Priya Sharma is the manager of the entire network, which consists of 60 warehouses. She was appoin
+[3_pd_A_to_B] 个人如要小圆面的最小浮动。我们小脚。如果一个。这个小自动在头两个小方必须。为了那个小尾巴。  我必须用一个小�
+[4_pd_dtype_mismatch] HTTP 500: {"error":{"message":"Internal server error","type":"InternalServerError","param":null,"code":500}}  usage: null kv_transfer_params from P: {} 

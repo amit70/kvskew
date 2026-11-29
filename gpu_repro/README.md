@@ -58,6 +58,44 @@ vLLM 0.32 passes `ResolvedRevision(initial=None, resolved='6f54247…')` for an
 unpinned engine, so gating on `initial` (as #6267 does) is what keeps unpinned
 engines on their existing namespace. Logs: `runs/2026-11-04_rtx4090_pr6267/`.
 
+## vLLM prefill/decode over NIXL
+
+`nixl_pd_repro.sh` shows the same failure without LMCache. In vLLM's
+disaggregated prefill/decode, the decode instance pulls the prompt's KV from
+the prefill instance over NIXL. Before the pull, decode compares a
+compatibility hash with prefill
+(`compute_nixl_compatibility_hash`, `vllm/distributed/kv_transfer/kv_connector/v1/nixl/metadata.py`).
+The hash covers the vLLM version, model ID, dtype, KV heads, head size, layer
+count and attention backend, and the revision of a speculative-decoding draft
+model, but not the main model's revision.
+
+Run on 2026-11-29: two RTX 4090s (prefill on GPU 0, decode on GPU 1),
+vLLM 0.32.0, NIXL 1.5.0, same prompt as above, greedy, 48 tokens.
+
+| Run | Setup | Decode's answer | Decode log |
+|---|---|---|---|
+| 1 | Revision B alone, no P/D | "Priya Sharma …" | n/a |
+| 2 | P = B, D = B | "Priya Sharma …" | `NIXL compatibility check passed (hash: 16f081d2…)` |
+| 3 | **P = A, D = B** | "个人如要小圆面的最小浮动。我们小脚。…" | `NIXL compatibility check passed (hash: 16f081d2…)` |
+| 4 | P = A in float16, D = B in bfloat16 | HTTP 500 | `NIXL compatibility hash mismatch. Local: 16f081d2…, Remote: 5ebff0b2…` |
+
+Runs 2 and 3 produce the same compatibility hash, so decode cannot tell
+revision A's prefill instance from revision B's and silently decodes from
+the other revision's KV. In run 3, prefill (revision `9f5fb38…`) handed decode
+(revision `6f54247…`) 76 blocks covering all 1,212 prompt tokens. Logs:
+`runs/2026-11-29_2x4090_nixl/`. Run 4 shows the check does reject a dtype
+difference: it works for the factors it includes, and the main model's
+revision is not one of them.
+
+```bash
+bash nixl_pd_repro.sh 2>&1 | tee nixl.log   # writes nixl_out/ and nixl_out.tgz
+```
+
+Runs on one GPU (both instances share it, as in vLLM's own NIXL accuracy
+test) or two. Hosted vLLM images may restart their own server under
+supervisord; the script refuses to start if a GPU is already in use
+(`supervisorctl stop all` frees it).
+
 ## Files
 
 - `gpu_repro.sh`: the three runs (control, A then B). Writes `repro_out/`.

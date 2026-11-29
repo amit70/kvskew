@@ -1,0 +1,2 @@
+nixl_out/vllm_D_B_run2.log:NIXL compatibility check passed (hash: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35)
+nixl_out/vllm_D_B_run3.log:NIXL compatibility check passed (hash: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35)

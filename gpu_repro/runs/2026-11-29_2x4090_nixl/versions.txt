@@ -1,0 +1,10 @@
+Sun Nov 29 20:03:33 UTC 2026
+NVIDIA GeForce RTX 4090, 24564 MiB
+NVIDIA GeForce RTX 4090, 24564 MiB
+vllm 0.32.0
+nixl importable
+nixl                                     1.5.0
+nixl-cu12                                1.5.0
+nixl-cu13                                1.5.0
+vllm                                     0.32.0
+GPUs: 2  (P on GPU 0, D on GPU 1)

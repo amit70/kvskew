@@ -1,0 +1,45 @@
+Sun Nov 29 20:03:33 UTC 2026
+NVIDIA GeForce RTX 4090, 24564 MiB
+NVIDIA GeForce RTX 4090, 24564 MiB
+vllm 0.32.0
+nixl importable
+nixl                                     1.5.0
+nixl-cu12                                1.5.0
+nixl-cu13                                1.5.0
+vllm                                     0.32.0
+GPUs: 2  (P on GPU 0, D on GPU 1)
+=== 1. control: revision B alone, no P/D
+--- nixl_out/1_B_alone.txt
+' Priya Sharma\nExplanation of how she arrived at this answer:\n\nPriya Sharma is the manager of the entire network, which consists of 60 warehouses. She was appointed as the manager by the CEO of the company. Therefore, the'
+
+=== 2. P/D, same revision (B -> B)
+--- nixl_out/2_pd_B_to_B.txt
+" Priya Sharma\nExplanation of how she arrived at this answer:\n\nPriya Sharma is the manager of the entire network, which consists of 60 warehouses. She was appointed as the manager by the company's CEO. Therefore, the answer"
+
+(EngineCore pid=10489) INFO 11-29 20:05:04 [base_worker.py:1093] NIXL compatibility check passed (hash: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35)
+=== 3. P/D, cross revision (A -> B)  <- the bug
+--- nixl_out/3_pd_A_to_B.txt
+'个人如要小圆面的最小浮动。我们小脚。如果一个。这个小自动在头两个小方必须。为了那个小尾巴。\n\n我必须用一个小数，这个小尾巴的后面总是都要一个"'
+
+(EngineCore pid=11484) INFO 11-29 20:06:22 [base_worker.py:1093] NIXL compatibility check passed (hash: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35)
+=== 4. positive control: P = A in float16, D = B in bfloat16
+--- nixl_out/4_pd_dtype_mismatch.txt
+'HTTP 500: {"error":{"message":"Internal server error","type":"InternalServerError","param":null,"code":500}}'
+
+(EngineCore pid=12411) ERROR 11-29 20:07:15 [base_worker.py:1318] RuntimeError: NIXL compatibility hash mismatch. Local: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35, Remote: 5ebff0b20933ae3464c2bbf4f6c47d9aaa53cdff59b27cc81615999cefebe8d0. Prefill and decode instances have incompatible configurations. This may be due to: different vLLM versions, models, dtypes, KV cache layouts, attention backends, etc. Both instances must use identical configurations.Disable this check using --kv-transfer-config '{"kv_connector_extra_config": {"enforce_handshake_compat": false}}'
+(EngineCore pid=12411) ERROR 11-29 20:07:15 [base_worker.py:1354] RuntimeError: NIXL compatibility hash mismatch. Local: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35, Remote: 5ebff0b20933ae3464c2bbf4f6c47d9aaa53cdff59b27cc81615999cefebe8d0. Prefill and decode instances have incompatible configurations. This may be due to: different vLLM versions, models, dtypes, KV cache layouts, attention backends, etc. Both instances must use identical configurations.Disable this check using --kv-transfer-config '{"kv_connector_extra_config": {"enforce_handshake_compat": false}}'
+(EngineCore pid=12411) ERROR 11-29 20:07:15 [base_worker.py:1318] RuntimeError: NIXL compatibility hash mismatch. Local: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35, Remote: 5ebff0b20933ae3464c2bbf4f6c47d9aaa53cdff59b27cc81615999cefebe8d0. Prefill and decode instances have incompatible configurations. This may be due to: different vLLM versions, models, dtypes, KV cache layouts, attention backends, etc. Both instances must use identical configurations.Disable this check using --kv-transfer-config '{"kv_connector_extra_config": {"enforce_handshake_compat": false}}'
+(EngineCore pid=12411) ERROR 11-29 20:07:15 [base_worker.py:1354] RuntimeError: NIXL compatibility hash mismatch. Local: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35, Remote: 5ebff0b20933ae3464c2bbf4f6c47d9aaa53cdff59b27cc81615999cefebe8d0. Prefill and decode instances have incompatible configurations. This may be due to: different vLLM versions, models, dtypes, KV cache layouts, attention backends, etc. Both instances must use identical configurations.Disable this check using --kv-transfer-config '{"kv_connector_extra_config": {"enforce_handshake_compat": false}}'
+=== compatibility hashes D accepted (run 3 should show P's hash accepted)
+nixl_out/vllm_D_B_run2.log:NIXL compatibility check passed (hash: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35)
+nixl_out/vllm_D_B_run3.log:NIXL compatibility check passed (hash: 16f081d2bf5db0601ccc653a25557c4f1b30a2a4aeb1c6ab07c3de6577e06c35)
+Expected if the gap is real:
+  1  B alone            -> answers "Priya Sharma"
+  2  P/D B -> B         -> "Priya Sharma"; D log: compatibility check passed
+  3  P/D A -> B         -> D log: compatibility check PASSED, answer is NOT "Priya Sharma"
+  4  P/D fp16 -> bf16   -> D log: compatibility hash MISMATCH (the check works for dtype)
+[1_B_alone]  Priya Sharma Explanation of how she arrived at this answer:  Priya Sharma is the manager of the entire network, which consists of 60 warehouses. She was appoin
+[2_pd_B_to_B]  Priya Sharma Explanation of how she arrived at this answer:  Priya Sharma is the manager of the entire network, which consists of 60 warehouses. She was appoin
+[3_pd_A_to_B] 个人如要小圆面的最小浮动。我们小脚。如果一个。这个小自动在头两个小方必须。为了那个小尾巴。  我必须用一个小�
+[4_pd_dtype_mismatch] HTTP 500: {"error":{"message":"Internal server error","type":"InternalServerError","param":null,"code":500}}  usage: null kv_transfer_params from P: {} 
+Done. Download nixl_out.tgz before destroying the instance.
