@@ -91,10 +91,33 @@ revision is not one of them.
 bash nixl_pd_repro.sh 2>&1 | tee nixl.log   # writes nixl_out/ and nixl_out.tgz
 ```
 
+Reported upstream as [vllm#70675](https://github.com/vllm-project/vllm/issues/70675);
+fix proposed in [vllm#70676](https://github.com/vllm-project/vllm/pull/70676)
+(adds the main model's `revision` and `code_revision` to the hash, with a unit test).
+
 Runs on one GPU (both instances share it, as in vLLM's own NIXL accuracy
 test) or two. Hosted vLLM images may restart their own server under
 supervisord; the script refuses to start if a GPU is already in use
 (`supervisorctl stop all` frees it).
+
+## SGLang HiCache storage
+
+`sglang_hicache_repro.sh` shows the same failure in SGLang. HiCache storage
+keys are a page hash plus the served model name, page format, KV dtype and
+ranks, with no model revision. Run on 2026-12-08: one RTX 4090, SGLang 1.0.0,
+file storage backend.
+
+| Run | Writer → reader | Reader's answer | Prompt tokens loaded from storage |
+|---|---|---|---|
+| 1 | none → B | "Priya Sharma …" | 0 |
+| 2 | B → B | "Priya Sharma …" | 1,211 of 1,212 |
+| 3 | **A → B** | "个人如无非极现象的…" | **1,211 of 1,212** |
+| 4 | A fp16 → B bf16 | "Priya Sharma …" | 0 (separate `dtype_float16` key) |
+
+Both revisions wrote under the same key suffix
+`amitrajula-kvskew-demo-dtype_bfloat16`. Logs:
+`runs/2026-12-08_rtx4090_sglang_hicache/`. Proposed fix:
+`sglang_hicache_revision.patch`.
 
 ## Files
 

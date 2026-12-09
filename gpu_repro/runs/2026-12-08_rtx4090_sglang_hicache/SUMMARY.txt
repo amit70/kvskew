@@ -1,0 +1,11 @@
+Expected if the gap is real:
+  1  B alone, empty storage   -> "Priya Sharma", no storage tokens
+  2  writer B, reader B       -> "Priya Sharma", most prompt tokens from storage
+  3  writer A, reader B       -> NOT "Priya Sharma", most prompt tokens from storage;
+                                 one key suffix shared by both revisions
+  4  writer A fp16, reader B  -> "Priya Sharma", no storage tokens;
+                                 two key suffixes (dtype is in the key)
+[1_B_alone]  Priya Sharma is the manager of the whole network. She is the owner of the network and is responsible for overseeing the | meta_info: {"prompt_tokens": 1212, "cached_tokens": 0, "cached_tokens_details": null}
+[2_B_then_B]  Priya Sharma is the manager of the whole network. She is the owner of the network and is responsible for overseeing the | meta_info: {"prompt_tokens": 1212, "cached_tokens": 1211, "cached_tokens_details": {"device": 0, "host": 0, "storage": 1211, "storage_backend": "HiCacheFile"}}
+[3_A_then_B] 个人如无非极现象的\(\c\' \beginend B \begin 由于该一种多子 Bend的\(B 该BAssistant 该该 该B 该 该� | meta_info: {"prompt_tokens": 1212, "cached_tokens": 1211, "cached_tokens_details": {"device": 0, "host": 0, "storage": 1211, "storage_backend": "HiCacheFile"}}
+[4_A16_then_B]  Priya Sharma is the manager of the whole network. She is the owner of the network and is responsible for overseeing the | meta_info: {"prompt_tokens": 1212, "cached_tokens": 0, "cached_tokens_details": null}
